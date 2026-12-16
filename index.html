@@ -1,3 +1,7 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101a14"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Orman Kaleleri</title>
 <!-- PROJE NOTLARI (geliştirmeye buradan devam)
 Oyun: mobil strateji kart oyunu, mavi ve kırmızı, kaleyi fethet. Her kart bir hero, her heronun özel yeteneği var.
@@ -83,9 +87,12 @@ Sırada (kullanıcı belirleyecek): kendi karakterleri, nehrin yalnızca köprü
 
 /* dikey oyun ekranı: skor, izometrik piksel harita + köşede mini harita, enerji, kartlar */
 :root{--bg:#101a14;--panel:#1a2a20;--line:#35503e;--fg:#eef3e6;--dim:#a8baa6;--blue:#4d9be8;--red:#e2604f;--gold:#f0c35a;color-scheme:dark}
-html,body{height:100%}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--fg);font-family:'Nunito Sans',system-ui,sans-serif;display:flex;justify-content:center}
-#app{width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;gap:8px;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box;position:relative}
+#app{width:100%;height:100%;display:flex;flex-direction:column;gap:6px;padding-block:6px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));box-sizing:border-box;position:relative}
+#app>header,#msg,#ults,#energy,#hand{width:100%;max-width:640px;align-self:center;box-sizing:border-box}
+#fs{padding:2px 10px;font-size:17px;line-height:1.2}
+@media (max-width:480px){h1{font-size:15px}#score{font-size:13px}#pause{padding:4px 8px}}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{font-family:'Pixelify Sans',monospace;font-size:19px;margin:0;font-weight:700;white-space:nowrap}
 #score{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
@@ -130,7 +137,7 @@ canvas{display:block;touch-action:none;}
 #start{background:var(--blue);border:0;color:#04121f;font-weight:800;padding:10px 28px}
 </style>
 <div id="app">
-<header><h1>Orman Kaleleri</h1><span id="score"></span><button id="pause">Duraklat</button></header>
+<header><h1>Orman Kaleleri</h1><span id="score"></span><span style="display:flex;gap:6px"><button id="fs" title="Tam ekran" aria-label="Tam ekran">⤢</button><button id="pause">Duraklat</button></span></header>
 <div id="view"><canvas id="game" aria-label="Savaş haritası"></canvas><canvas id="ui" aria-hidden="true"></canvas><canvas id="mini" aria-label="Mini harita"></canvas></div>
 <div id="msg" aria-live="polite"></div>
 <div id="ults" aria-label="Ultiler"></div>
@@ -1347,6 +1354,11 @@ S.pick=null};
 cv.onpointercancel=()=>{down=null;placing=false};
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();if(!e.ctrlKey&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){cam.x+=e.deltaX/ZOOM;return}const k=e.deltaMode===1?40:1;zoomAt(ZOOM*Math.exp(-e.deltaY*k*(e.ctrlKey?.01:.0015)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 mm.onpointerdown=e=>{const r=mm.getBoundingClientRect();CAMG.x=(e.clientX-r.left)/r.width*(W+H)-vw/2;CAMG.y=(e.clientY-r.top)/r.height*(W+H)/2-vh/2;CAMG.vx=CAMG.vy=0;CAMG.drag=false;CAMG.on=true};
+(()=>{const b=$('fs'),d=document,el=d.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
+if(!req){b.hidden=true;return}
+const upd=()=>{const f=!!(d.fullscreenElement||d.webkitFullscreenElement);b.textContent=f?'⤡':'⤢';b.title=f?'Tam ekrandan çık':'Tam ekran';b.setAttribute('aria-label',b.title)};
+b.onclick=()=>{try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const p=req.call(el,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}}catch(e){}};
+d.addEventListener('fullscreenchange',upd);d.addEventListener('webkitfullscreenchange',upd)})();
 $('pause').onclick=()=>{if(!running)return;running=false;$('otitle').textContent='Duraklatıldı';$('otext').textContent='Hazır olunca devam et.';$('start').textContent='Devam et';$('over').hidden=false};
 /* menü, kahramanlar, mağaza, ayarlar */
 const STARS={},CLASS={nyx:'Suikastçı',alevra:'Büyücü',morva:'Büyücü',borak:'Nişancı',garm:'Savaşçı',gruk:'Savaşçı',tas:'Tank',aren:'Tank'};
